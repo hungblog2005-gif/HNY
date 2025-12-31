@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy New Year 2026 🎉</title>
+
+  <style>
+    :root {
+      --gold: #ffd700;
+      --pink: #ff7eb3;
+      --purple: #8e2de2;
+      --bg-gradient: linear-gradient(135deg, #1a0033, #3a005f, #7a0bc0);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: white;
+      overflow: hidden;
+    }
+
+    /* ===== SCREEN WRAPPER ===== */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      transition: opacity .8s ease, filter .8s ease;
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      filter: blur(10px);
+    }
+
+    /* ===== INPUT SCREEN ===== */
+    .input-box {
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+    }
+
+    .input-box h1 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: none;
+      font-size: 1.1rem;
+      outline: none;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .input-box button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(135deg, var(--pink), var(--gold));
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #2b003f;
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+
+    .input-box button:active {
+      transform: scale(0.95);
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      text-align: center;
+      animation: zoomIn 1.2s ease forwards;
+    }
+
+    .title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--gold), var(--pink), var(--gold));
+      background-size: 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+
+    .name {
+      margin-top: 20px;
+      font-size: 1.4rem;
+      color: var(--gold);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeUp 1.2s ease forwards;
+      animation-delay: 1s;
+    }
+
+    /* ===== MUSIC BUTTON ===== */
+    .music-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0%; }
+      100% { background-position: 200%; }
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="confetti"></canvas>
+
+  <!-- INPUT SCREEN -->
+  <div class="screen" id="inputScreen">
+    <div class="input-box">
+      <h1>🎁 New Year Wishes</h1>
+      <input id="nameInput" placeholder="Nhập tên người nhận 💖" />
+      <button onclick="openCard()">Open Card 🎉</button>
+    </div>
+  </div>
+
+  <!-- CARD SCREEN -->
+  <div class="screen hidden" id="cardScreen">
+    <div class="card">
+      <div class="title">🎉 HAPPY NEW YEAR 2026 🎉</div>
+      <div class="name" id="receiverName"></div>
+      <div class="message">
+        Chúc bạn một năm mới<br>
+        thật nhiều sức khỏe,<br>
+        hạnh phúc và thành công 💖
+      </div>
+    </div>
+  </div>
+
+  <!-- MUSIC -->
+  <audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/11/03/audio_6a9b45e7d6.mp3">
+  </audio>
+
+  <button class="music-btn" onclick="toggleMusic()">🔊</button>
+
+  <script>
+    const inputScreen = document.getElementById("inputScreen");
+    const cardScreen = document.getElementById("cardScreen");
+    const nameBox = document.getElementById("receiverName");
+    const music = document.getElementById("music");
+    let musicOn = false;
+
+    function capitalize(name) {
+      return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+    }
+
+    function openCard() {
+      let name = document.getElementById("nameInput").value.trim();
+      if (!name) name = "Bạn yêu quý";
+      nameBox.textContent = `✨ Chúc mừng năm mới, ${capitalize(name)} ✨`;
+
+      inputScreen.classList.add("hidden");
+      cardScreen.classList.remove("hidden");
+
+      music.play();
+      musicOn = true;
+      startConfetti();
+    }
+
+    function toggleMusic() {
+      if (!musicOn) {
+        music.play();
+        musicOn = true;
+      } else {
+        music.pause();
+        musicOn = false;
+      }
+    }
+
+    /* ===== CONFETTI CANVAS ===== */
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let confetti = [];
+
+    function resize() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function startConfetti() {
+      confetti = Array.from({length: 120}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 4 + 2,
+        d: Math.random() * 2 + 1
+      }));
+      requestAnimationFrame(draw);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255,215,0,0.8)";
+      confetti.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.d;
+        if (p.y > canvas.height) p.y = 0;
+      });
+      requestAnimationFrame(draw);
+    }
+  </script>
+
+</body>
+</html>
